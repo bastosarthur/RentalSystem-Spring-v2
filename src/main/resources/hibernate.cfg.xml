@@ -26,10 +26,10 @@
             validate
         </property>
 
-        <mapping class="org.example.Car"/>
-        <mapping class="org.example.Customer"/>
-        <mapping class="org.example.Rental"/>
-        <mapping class="org.example.Feature"/>
+        <mapping class="org.example.Entities.Car"/>
+        <mapping class="org.example.Entities.Customer"/>
+        <mapping class="org.example.Entities.Rental"/>
+        <mapping class="org.example.Entities.Feature"/>
 
     </session-factory>
 </hibernate-configuration>
