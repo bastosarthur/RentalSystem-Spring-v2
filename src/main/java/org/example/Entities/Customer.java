@@ -32,14 +32,6 @@ public class Customer {
     @Column(name = "registered_at", nullable = false, updatable = false, insertable = false)
     LocalDateTime registrationTime;
 
-    @Override
-        public String toString() {
-            return "\nCPF: " + cpf +
-                    "\nName: " + name +
-                    "\nEmail: " + email +
-                    "\nPhone: " + phone +
-                    "\nActive rental: " + (activeRental != null ? activeRental.getRentalId() : "N/A\n");
-    }
 
     protected Customer() {}
 

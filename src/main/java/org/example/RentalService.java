@@ -1,8 +1,6 @@
 package org.example;
 
-import org.example.DAOs.CarDAO;
-import org.example.DAOs.CustomerDAO;
-import org.example.DAOs.RentalDAO;
+import org.example.DAOs.*;
 import org.example.DTOs.CarRequestResponse;
 import org.example.Entities.Car;
 import org.example.Entities.Customer;
@@ -85,8 +83,10 @@ public class RentalService {
         }
     }
 
-    public int registerCustomer(Customer customer) {
+    public int registerCustomer(CustomerRegistRequest request) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Customer customer = new Customer(
+                    request.getCpf(), request.getName(), request.getEmail(), request.getPhone());
             Transaction transaction = session.beginTransaction();
             try {
                 customerDAO.persistCustomer(session, customer);
@@ -124,9 +124,16 @@ public class RentalService {
         }
     }
 
-    public Customer searchCustomer(String cpf) {
+    public CustomerRequestResponse searchCustomer(String cpf) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return customerDAO.findCustomer(session, cpf);
+
+            Customer customer = customerDAO.findCustomer(session, cpf);
+            if (customer == null) {
+                return null;
+            }
+            Integer rentalId = customer.getActiveRental() != null ? customer.getActiveRental().getRentalId() : null;
+            return new CustomerRequestResponse(
+                    customer.getCpf(), customer.getName(), customer.getEmail(), customer.getPhone(), rentalId);
         }
     }
 
@@ -136,8 +143,11 @@ public class RentalService {
             if (customer == null) {
                 return -1; // CUSTOMER NOT FOUND
             }
+            if (newEmail == null) {
+                return -2; // NULL EMAIL
+            }
             if (customer.getEmail().equals(newEmail)) {
-                return -2; // SAME EMAIL
+                return -3; // SAME EMAIL
             }
             Transaction transaction = session.beginTransaction();
             try {
