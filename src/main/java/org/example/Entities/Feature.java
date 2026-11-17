@@ -1,6 +1,7 @@
-package org.example;
+package org.example.Entities;
 
 import jakarta.persistence.*;
+
 import java.util.List;
 
 @Entity
@@ -24,17 +25,19 @@ public class Feature {
         this.feature = feature;
     }
 
-    @Override
-        public String toString() {
-            return "\nFeature ID: " + featureId +
-                    " / " + feature.toUpperCase();
-    }
-
     public int getFeatureId() {
         return featureId;
     }
 
+    public void setFeatureId(int featureId) {
+        this.featureId = featureId;
+    }
+
     public String getFeature() {
         return feature;
+    }
+
+    public void setFeature(String feature) {
+        this.feature = feature;
     }
 }

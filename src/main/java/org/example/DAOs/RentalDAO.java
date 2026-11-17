@@ -1,13 +1,22 @@
-package org.example;
+package org.example.DAOs;
 
+import org.example.Entities.Rental;
 import org.hibernate.Session;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.stereotype.Repository;
+import jakarta.annotation.PostConstruct;
+
+@Repository
 public class RentalDAO {
+
+    @PostConstruct
+    public void initialize() {
+        System.out.println("RentalDAO has been initialized successfully");
+    }
 
     public int persistRental(Session session, Rental rental) {
         session.persist(rental);

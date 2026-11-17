@@ -1,4 +1,4 @@
-package org.example;
+package org.example.Entities;
 
 import jakarta.persistence.*;
 import org.hibernate.generator.EventType;

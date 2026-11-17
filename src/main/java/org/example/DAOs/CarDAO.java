@@ -1,11 +1,22 @@
-package org.example;
+package org.example.DAOs;
 
+import org.example.Entities.Car;
+import org.example.Entities.Feature;
 import org.hibernate.Session;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.stereotype.Repository;
+import jakarta.annotation.PostConstruct;
+
+@Repository
 public class CarDAO {
+
+    @PostConstruct
+    public void initialize() {
+        System.out.println("CarDAO has been initialized successfully");
+    }
 
     public void persistCar(Session session, Car car) {
         session.persist(car);

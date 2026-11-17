@@ -1,11 +1,21 @@
-package org.example;
+package org.example.DAOs;
 
+import org.example.Entities.Customer;
 import org.hibernate.Session;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.stereotype.Repository;
+import jakarta.annotation.PostConstruct;
+
+@Repository
 public class CustomerDAO {
+
+    @PostConstruct
+    public void initialize() {
+        System.out.println("CustomerDAO has been initialized successfully");
+    }
 
     public void persistCustomer(Session session, Customer customer) {
         session.persist(customer);

@@ -1,5 +1,13 @@
 package org.example;
 
+import org.example.DAOs.CarDAO;
+import org.example.DAOs.CustomerDAO;
+import org.example.DAOs.RentalDAO;
+import org.example.DTOs.CarRequestResponse;
+import org.example.Entities.Car;
+import org.example.Entities.Customer;
+import org.example.Entities.Feature;
+import org.example.Entities.Rental;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
@@ -10,11 +18,28 @@ import java.util.List;
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
 
-public class Service {
+import org.springframework.stereotype.Service;
+import jakarta.annotation.PostConstruct;
 
-    CarDAO carDAO = new CarDAO();
-    CustomerDAO customerDAO = new CustomerDAO();
-    RentalDAO rentalDAO = new RentalDAO();
+@Service
+public class RentalService {
+
+    private final CarDAO carDAO;
+    private final CustomerDAO customerDAO;
+    private final RentalDAO rentalDAO;
+
+    public RentalService(CarDAO carDAO, CustomerDAO customerDAO, RentalDAO rentalDAO) {
+        this.carDAO = carDAO;
+        this.customerDAO = customerDAO;
+        this.rentalDAO = rentalDAO;
+    }
+
+    @PostConstruct
+    public void initialize() {
+        System.out.println("RentalService has been initialized successfully");
+    }
+
+
 
     public int registerCar(Car car, List<Integer> carFeaturesId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
@@ -44,11 +69,19 @@ public class Service {
         }
     }
 
-    public List<Car> searchCarByRegistDate(LocalDate date) {
+    public List<CarRequestResponse> searchCarByRegistDate(LocalDate date) {
         LocalDateTime startDate = date.atStartOfDay();
         LocalDateTime endDate = date.plusDays(1).atStartOfDay();
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return carDAO.findByRegistrationDate(session, startDate, endDate);
+            List<Car> carList = carDAO.findByRegistrationDate(session, startDate, endDate);
+
+            List<CarRequestResponse> carRequestResponseList = new ArrayList<>();
+            for (Car car : carList) {
+                Integer rentalId = (car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null);
+                carRequestResponseList.add(new CarRequestResponse(
+                        car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), rentalId));
+            }
+            return carRequestResponseList;
         }
     }
 
@@ -342,9 +375,12 @@ public class Service {
         }
     }
 
-    public Car searchCar(String plate) {
+    public CarRequestResponse searchCar(String plate) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return carDAO.findCar(session, plate);
+            Car car = carDAO.findCar(session, plate.toUpperCase());
+            Integer rentalId = car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
+            return new CarRequestResponse(car.getPlate(), car.getBrand(), car.getModel(),
+                    car.getDailyRate(), rentalId);
         }
     }
 
