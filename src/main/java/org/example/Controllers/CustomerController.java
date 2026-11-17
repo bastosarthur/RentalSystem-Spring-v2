@@ -1,15 +1,12 @@
 package org.example.Controllers;
 
-import org.example.DAOs.CustUpdateRequest;
-import org.example.DAOs.CustomerRegistRequest;
-import org.example.DAOs.CustomerRequestResponse;
+import org.example.DTOs.CustUpdateRequest;
+import org.example.DTOs.CustomerRegistRequest;
+import org.example.DTOs.CustomerRequestResponse;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.PostConstruct;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/customers")

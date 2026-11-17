@@ -2,6 +2,8 @@ package org.example;
 
 import org.example.DAOs.*;
 import org.example.DTOs.CarRequestResponse;
+import org.example.DTOs.CustomerRegistRequest;
+import org.example.DTOs.CustomerRequestResponse;
 import org.example.Entities.Car;
 import org.example.Entities.Customer;
 import org.example.Entities.Feature;

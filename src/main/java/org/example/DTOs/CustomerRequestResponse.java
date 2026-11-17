@@ -1,4 +1,4 @@
-package org.example.DAOs;
+package org.example.DTOs;
 
 public class CustomerRequestResponse {
 
