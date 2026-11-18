@@ -1,5 +1,6 @@
 package org.example.Controllers;
 
+import org.example.DTOs.RentalRegistRequest;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,5 +23,54 @@ public class RentalController {
     @PostConstruct
     public void initialize() {
         System.out.println("RentalController has been initialized successfully");
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> registerRental(@RequestBody RentalRegistRequest request) {
+
+        int rentalId = service.registerRental(
+                request.getCpf(), request.getCarPlateList(), request.getInitialDate(), request.getReturnDate());
+
+        switch (rentalId) {
+            case -1 -> {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found");
+            }
+            case -2 -> {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Car(s) not found.");
+            }
+            case -3 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Invalid Rental date");
+            }
+            case -4 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Invalid rental status.");
+            }
+            case -5 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Customer already has an active rental.");
+            }
+            case -6 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Car(s) already has an active rental");
+            }
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(rentalId);
+    }
+
+    @PutMapping("/cancel/{rentalId}")
+    public ResponseEntity<?> cancelRental(@PathVariable int rentalId) {
+
+        int success = service.cancelRental(rentalId);
+        switch (success) {
+            case -1 -> {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found.");
+            }
+            case -2 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental already canceled.");
+            }
+            case -3 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental already completed, can`t be canceled.");
+            }
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body("Rental canceled successfully");
     }
 }
