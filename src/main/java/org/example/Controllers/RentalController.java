@@ -73,4 +73,24 @@ public class RentalController {
 
         return ResponseEntity.status(HttpStatus.OK).body("Rental canceled successfully");
     }
+
+    @PutMapping("/complete/{rentalId}")
+    public ResponseEntity<?> completeRental(@PathVariable int rentalId) {
+
+        int success = service.completeRental(rentalId);
+        switch (success) {
+            case -1 -> {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found.");
+            }
+            case -2 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental is not active in order to be completed");
+            }
+            case -3 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                        "Today is not the rental original return date. Please change return date and it will " +
+                                "automatically adjust the total price before completing the rental");
+            }
+        }
+        return ResponseEntity.status(HttpStatus.OK).body("Rental completed successfully.");
+    }
 }
