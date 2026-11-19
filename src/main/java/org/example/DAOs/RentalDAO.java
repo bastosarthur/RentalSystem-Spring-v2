@@ -41,7 +41,7 @@ public class RentalDAO {
         return session.createQuery("""
                         FROM Rental
                         WHERE initialDate = :initialDale
-                        ORDER BY status DESC, rentalId
+                        ORDER BY rentalId
                         """, Rental.class)
                         .setParameter("initialDale", initialDate)
                         .getResultList();
