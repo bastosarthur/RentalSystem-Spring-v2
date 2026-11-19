@@ -129,6 +129,13 @@ public class RentalController {
         List<RentalRequestResponse> rentalList = service.rentalsByReturnDate(date);
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalList);
+    }
 
+    @GetMapping("/search/status/{status}")
+    public ResponseEntity<?> rentalsByStatus(@RequestParam String status) {
+
+        List<RentalRequestResponse> rentalsByStatus = service.rentalsByStatus(status);
+
+        return ResponseEntity.status(HttpStatus.OK).body(rentalsByStatus);
     }
 }

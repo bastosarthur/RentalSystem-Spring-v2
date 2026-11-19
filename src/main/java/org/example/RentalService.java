@@ -516,13 +516,31 @@ public class RentalService {
     }
 
 
-    public List<Rental> rentalsByStatus(String status) {
+    public List<RentalRequestResponse> rentalsByStatus(String status) {
         if (!status.equalsIgnoreCase("active") && !status.equalsIgnoreCase("canceled")
         && !status.equalsIgnoreCase("reserved") && !status.equalsIgnoreCase("completed")) {
             return null;
         }
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return rentalDAO.rentalByStatus(session, status);
+            List<Rental> rentalList = rentalDAO.rentalByStatus(session, status);
+            List<RentalRequestResponse> byStatusList = new ArrayList<>();
+
+            for (Rental rental : rentalList) {
+                List<Car> carList = rental.getCarList();
+                List<CarRequestResponse> rentalCarList = new ArrayList<>();
+                for (Car car : carList) {
+                    Integer activeRental =
+                            car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
+                    rentalCarList.add(new CarRequestResponse(
+                            car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
+
+                }
+                byStatusList.add(new RentalRequestResponse(
+                        rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
+                        rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
+                        rentalCarList));
+            }
+            return byStatusList;
         }
     }
 
