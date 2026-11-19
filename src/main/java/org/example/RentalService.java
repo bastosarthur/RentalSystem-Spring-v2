@@ -442,9 +442,28 @@ public class RentalService {
         }
     }
 
-    public List<Rental> rentalByDate(LocalDate date) {
+    public List<RentalRequestResponse> rentalByDate(LocalDate date) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return rentalDAO.rentalByDate(session, date);
+            List<Rental> rentalList = rentalDAO.rentalByDate(session, date);
+            List<RentalRequestResponse> responseList = new ArrayList<>();
+
+            for (Rental rental : rentalList) {
+                List<CarRequestResponse> carList = new ArrayList<>();
+                //for (Car car : rental.getCarList()) {
+                List<Car> rentalCarList = rental.getCarList();
+                for (Car car : rentalCarList) {
+                    Integer activeRental =
+                            car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
+                    carList.add(new CarRequestResponse(
+                            car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
+
+                }
+                responseList.add(new RentalRequestResponse(
+                        rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
+                        rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
+                        carList));
+            }
+            return responseList;
         }
     }
 

@@ -106,4 +106,12 @@ public class RentalController {
         }
         return ResponseEntity.status(HttpStatus.OK).body(rentalResponse);
     }
+
+    @GetMapping("/search/date/{date}")
+    public ResponseEntity<?> searchRentalsByDate(@RequestParam LocalDate date) {
+
+        List<RentalRequestResponse> rentalList = service.rentalByDate(date);
+
+        return ResponseEntity.status(HttpStatus.OK).body(rentalList);
+    }
 }
