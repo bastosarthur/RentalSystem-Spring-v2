@@ -8,16 +8,16 @@ public class CarRequestResponse {
     private String brand;
     private String model;
     private BigDecimal dailyRate;
-    private Integer rentalId;
+    private Integer activeRental;
 
     public CarRequestResponse() {}
 
-    public CarRequestResponse(String plate, String brand, String model, BigDecimal dailyRate, Integer rentalId) {
+    public CarRequestResponse(String plate, String brand, String model, BigDecimal dailyRate, Integer activeRental) {
         this.plate = plate;
         this.brand = brand.toUpperCase();
         this.model = model.toUpperCase();
         this.dailyRate = dailyRate;
-        this.rentalId = rentalId;
+        this.activeRental = activeRental;
     }
 
 
@@ -38,8 +38,8 @@ public class CarRequestResponse {
         return dailyRate;
     }
 
-    public Integer getRentalId() {
-        return rentalId;
+    public Integer getActiveRental() {
+        return activeRental;
     }
 
     public void setPlate(String plate) {
@@ -58,7 +58,7 @@ public class CarRequestResponse {
         this.dailyRate = dailyRate;
     }
 
-    public void setRentalId(Integer rentalId) {
-        this.rentalId = rentalId;
+    public void setActiveRental(Integer activeRental) {
+        this.activeRental = activeRental;
     }
 }

@@ -1,6 +1,7 @@
 package org.example.Controllers;
 
 import org.example.DTOs.RentalRegistRequest;
+import org.example.DTOs.RentalRequestResponse;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.PostConstruct;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -92,5 +94,16 @@ public class RentalController {
             }
         }
         return ResponseEntity.status(HttpStatus.OK).body("Rental completed successfully.");
+    }
+
+    @GetMapping("/search/{rentalId}")
+    public ResponseEntity<?> searchRental(@PathVariable int rentalId) {
+
+        RentalRequestResponse rentalResponse = service.searchRental(rentalId);
+
+        if (rentalResponse == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found");
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(rentalResponse);
     }
 }

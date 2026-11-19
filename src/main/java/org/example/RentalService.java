@@ -4,6 +4,7 @@ import org.example.DAOs.*;
 import org.example.DTOs.CarRequestResponse;
 import org.example.DTOs.CustomerRegistRequest;
 import org.example.DTOs.CustomerRequestResponse;
+import org.example.DTOs.RentalRequestResponse;
 import org.example.Entities.Car;
 import org.example.Entities.Customer;
 import org.example.Entities.Feature;
@@ -420,9 +421,24 @@ public class RentalService {
         }
     }
 
-    public Rental searchRental(int rentalId) {
+    public RentalRequestResponse searchRental(int rentalId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return rentalDAO.findRental(session, rentalId);
+            Rental rental = rentalDAO.findRental(session, rentalId);
+            if (rental == null) {
+                return null;
+            }
+            List<CarRequestResponse> carList = new ArrayList<>();
+            for (Car car : rental.getCarList()) {
+                //Car activeRentalCar = session.find(Car.class, car.getPlate());
+                Integer activeRental =
+                        car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
+                carList.add(new CarRequestResponse(
+                        car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
+            }
+             return new RentalRequestResponse(
+                    rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(), rental.getReturnDate(),
+                    rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(), carList);
+
         }
     }
 
