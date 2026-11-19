@@ -467,7 +467,7 @@ public class RentalService {
         }
     }
 
-    public List<RentalRequestResponse> rentalByInitialDate(LocalDate initialDate) {
+    public List<RentalRequestResponse> rentalsByInitialDate(LocalDate initialDate) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Rental> rentalList = rentalDAO.rentalByInitialDate(session, initialDate);
             List<RentalRequestResponse> responseList = new ArrayList<>();
@@ -476,10 +476,10 @@ public class RentalService {
                 List<CarRequestResponse> carList = new ArrayList<>();
                 List<Car> rentalCarList = rental.getCarList();
                 for (Car car : rentalCarList) {
-                    Integer rentalId =
+                    Integer activeRental =
                             car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
                     carList.add(new CarRequestResponse(
-                            car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), rentalId));
+                            car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
 
                 }
 
@@ -493,9 +493,25 @@ public class RentalService {
         }
     }
 
-    public List<Rental> rentalByReturnDate(LocalDate returnDate) {
+    public List<RentalRequestResponse> rentalsByReturnDate(LocalDate returnDate) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return rentalDAO.rentalByReturnDate(session, returnDate);
+            List<Rental> rentalList = rentalDAO.rentalByReturnDate(session, returnDate);
+            List<RentalRequestResponse> responseList = new ArrayList<>();
+
+            for (Rental rental : rentalList) {
+                List<CarRequestResponse> carList = new ArrayList<>();
+                List<Car> rentalCarList = rental.getCarList();
+                for (Car car : rentalCarList) {
+                    Integer activeRental = car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
+                    carList.add(new CarRequestResponse(
+                            car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
+                }
+                responseList.add(new RentalRequestResponse(
+                        rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
+                        rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
+                        carList));
+            }
+            return responseList;
         }
     }
 
