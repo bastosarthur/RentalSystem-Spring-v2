@@ -139,11 +139,19 @@ public class RentalController {
         return ResponseEntity.status(HttpStatus.OK).body(rentalsByStatus);
     }
 
-    @GetMapping("/search/avgrentalprice")
+    @GetMapping("/reports/avgrentalprice")
     public ResponseEntity<?> avgRentalPrice() {
 
         BigDecimal avgRentalPrice = service.avgRentalPrice();
 
         return ResponseEntity.status(HttpStatus.OK).body(avgRentalPrice);
+    }
+
+    @GetMapping("/reports/rentalscount")
+    public ResponseEntity<?> rentalsCount() {
+
+        Long rentalsCount = service.rentalCount();
+
+        return ResponseEntity.status(HttpStatus.OK).body(rentalsCount);
     }
 }
