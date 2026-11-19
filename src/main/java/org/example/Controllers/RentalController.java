@@ -131,11 +131,19 @@ public class RentalController {
         return ResponseEntity.status(HttpStatus.OK).body(rentalList);
     }
 
-    @GetMapping("/search/status/{status}")
+    @GetMapping("/search/status")
     public ResponseEntity<?> rentalsByStatus(@RequestParam String status) {
 
         List<RentalRequestResponse> rentalsByStatus = service.rentalsByStatus(status);
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalsByStatus);
+    }
+
+    @GetMapping("/search/avgrentalprice")
+    public ResponseEntity<?> avgRentalPrice() {
+
+        BigDecimal avgRentalPrice = service.avgRentalPrice();
+
+        return ResponseEntity.status(HttpStatus.OK).body(avgRentalPrice);
     }
 }

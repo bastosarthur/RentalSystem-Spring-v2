@@ -544,9 +544,11 @@ public class RentalService {
         }
     }
 
-    public Double avgRentalPrice() {
+    public BigDecimal avgRentalPrice() {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return rentalDAO.avgRentalPrice(session);
+            Double avgRentalPrice = rentalDAO.avgRentalPrice(session);
+
+            return BigDecimal.valueOf(avgRentalPrice);
         }
     }
 
