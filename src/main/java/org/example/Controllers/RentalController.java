@@ -154,4 +154,24 @@ public class RentalController {
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalsCount);
     }
+
+    @GetMapping("/search/cpf")
+    public ResponseEntity<?> rentalsByCpf(@RequestParam String cpf) {
+
+        List<RentalRequestResponse> responseList = service.rentalsByCpf(cpf);
+
+        if (responseList == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @GetMapping("/search/byname/name")
+    public ResponseEntity<?> rentalsByName(@RequestParam String name) {
+
+        List<RentalRequestResponse> responseList = service.rentalsByName(name);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
 }
