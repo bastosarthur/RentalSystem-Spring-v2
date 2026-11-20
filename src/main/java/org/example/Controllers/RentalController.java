@@ -2,6 +2,7 @@ package org.example.Controllers;
 
 import org.example.DTOs.RentalRegistRequest;
 import org.example.DTOs.RentalRequestResponse;
+import org.example.DTOs.RentalReturnDateUpdate;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -173,5 +174,28 @@ public class RentalController {
         List<RentalRequestResponse> responseList = service.rentalsByName(name);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
+
+    @PutMapping("/update/returndate")
+    public ResponseEntity<?> changeReturnDate(@RequestBody RentalReturnDateUpdate request) {
+
+        int success = service.changeReturnDate(request.getRentalId(), request.getDate());
+
+        switch (success) {
+            case -1 -> {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found.");
+            }
+            case -2 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental already canceled or completed," +
+                        "can't change return date.");
+            }
+            case -3 -> {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Same return date");
+            }
+            default -> {
+                return ResponseEntity.status(HttpStatus.OK).body("Rental's return date has been modified. " +
+                        "Check RentalID: " + success + " for new total price");
+            }
+        }
     }
 }
