@@ -1,6 +1,6 @@
 package org.example.DTOs;
 
-public class CustomerRequestResponse {
+public class CustomerResponse {
 
     private String cpf;
     private String name;
@@ -8,9 +8,9 @@ public class CustomerRequestResponse {
     private String phone;
     Integer rentalId;
 
-    protected CustomerRequestResponse() {}
+    protected CustomerResponse() {}
 
-    public CustomerRequestResponse(String cpf, String name, String email, String phone, Integer rentalId) {
+    public CustomerResponse(String cpf, String name, String email, String phone, Integer rentalId) {
         this.cpf = cpf;
         this.name = name;
         this.email = email;

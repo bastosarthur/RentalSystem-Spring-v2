@@ -3,7 +3,7 @@ package org.example;
 import org.example.DAOs.*;
 import org.example.DTOs.CarRequestResponse;
 import org.example.DTOs.CustomerRegistRequest;
-import org.example.DTOs.CustomerRequestResponse;
+import org.example.DTOs.CustomerResponse;
 import org.example.DTOs.RentalResponse;
 import org.example.Entities.Car;
 import org.example.Entities.Customer;
@@ -127,7 +127,7 @@ public class RentalService {
         }
     }
 
-    public CustomerRequestResponse searchCustomer(String cpf) {
+    public CustomerResponse searchCustomer(String cpf) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
             Customer customer = customerDAO.findCustomer(session, cpf);
@@ -135,7 +135,7 @@ public class RentalService {
                 return null;
             }
             Integer rentalId = customer.getActiveRental() != null ? customer.getActiveRental().getRentalId() : null;
-            return new CustomerRequestResponse(
+            return new CustomerResponse(
                     customer.getCpf(), customer.getName(), customer.getEmail(), customer.getPhone(), rentalId);
         }
     }

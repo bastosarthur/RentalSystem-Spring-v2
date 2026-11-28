@@ -2,7 +2,7 @@ package org.example.Controllers;
 
 import org.example.DTOs.CustUpdateRequest;
 import org.example.DTOs.CustomerRegistRequest;
-import org.example.DTOs.CustomerRequestResponse;
+import org.example.DTOs.CustomerResponse;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +41,7 @@ public class CustomerController {
     @GetMapping("/search/{cpf}")
     public ResponseEntity<?> searchCustomerByCpf(@PathVariable String cpf) {
 
-        CustomerRequestResponse customer = service.searchCustomer(cpf);
+        CustomerResponse customer = service.searchCustomer(cpf);
         if (customer == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
         }
