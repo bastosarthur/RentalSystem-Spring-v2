@@ -1,12 +1,10 @@
 package org.example.DTOs;
 
-import org.example.Entities.Car;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public class RentalRequestResponse {
+public class RentalResponse {
 
     private int rentalId;
     private String customerCpf;
@@ -17,9 +15,9 @@ public class RentalRequestResponse {
     private String status;
     private List<CarRequestResponse> carList;
 
-    protected RentalRequestResponse() {}
+    protected RentalResponse() {}
 
-    public RentalRequestResponse(
+    public RentalResponse(
             int rentalId, String customerCpf, LocalDate initialDate, LocalDate returnDate, int totalDays,
             BigDecimal totalPrice, String status, List<CarRequestResponse> carList) {
         this.rentalId = rentalId;

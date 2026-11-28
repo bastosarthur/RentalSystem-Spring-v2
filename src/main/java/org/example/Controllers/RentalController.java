@@ -1,7 +1,7 @@
 package org.example.Controllers;
 
 import org.example.DTOs.RentalRegistRequest;
-import org.example.DTOs.RentalRequestResponse;
+import org.example.DTOs.RentalResponse;
 import org.example.DTOs.RentalReturnDateUpdate;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
@@ -100,7 +100,7 @@ public class RentalController {
     @GetMapping("/search/{rentalId}")
     public ResponseEntity<?> searchRental(@PathVariable int rentalId) {
 
-        RentalRequestResponse rentalResponse = service.searchRental(rentalId);
+        RentalResponse rentalResponse = service.searchRental(rentalId);
 
         if (rentalResponse == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found");
@@ -111,7 +111,7 @@ public class RentalController {
     @GetMapping("/search/date/{date}")
     public ResponseEntity<?> rentalsByDate(@RequestParam LocalDate date) {
 
-        List<RentalRequestResponse> rentalList = service.rentalByDate(date);
+        List<RentalResponse> rentalList = service.rentalByDate(date);
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalList);
     }
@@ -119,7 +119,7 @@ public class RentalController {
     @GetMapping("/search/initialdate/{date}")
     public ResponseEntity<?> rentalsByInitialDate(@RequestParam LocalDate date) {
 
-        List<RentalRequestResponse> rentalList = service.rentalsByInitialDate(date);
+        List<RentalResponse> rentalList = service.rentalsByInitialDate(date);
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalList);
     }
@@ -127,7 +127,7 @@ public class RentalController {
     @GetMapping("/search/returndate/{date}")
     public ResponseEntity<?> rentalsByReturnDate(@RequestParam LocalDate date) {
 
-        List<RentalRequestResponse> rentalList = service.rentalsByReturnDate(date);
+        List<RentalResponse> rentalList = service.rentalsByReturnDate(date);
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalList);
     }
@@ -135,7 +135,7 @@ public class RentalController {
     @GetMapping("/search/status")
     public ResponseEntity<?> rentalsByStatus(@RequestParam String status) {
 
-        List<RentalRequestResponse> rentalsByStatus = service.rentalsByStatus(status);
+        List<RentalResponse> rentalsByStatus = service.rentalsByStatus(status);
 
         return ResponseEntity.status(HttpStatus.OK).body(rentalsByStatus);
     }
@@ -159,7 +159,7 @@ public class RentalController {
     @GetMapping("/search/cpf")
     public ResponseEntity<?> rentalsByCpf(@RequestParam String cpf) {
 
-        List<RentalRequestResponse> responseList = service.rentalsByCpf(cpf);
+        List<RentalResponse> responseList = service.rentalsByCpf(cpf);
 
         if (responseList == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
@@ -171,7 +171,7 @@ public class RentalController {
     @GetMapping("/search/byname/name")
     public ResponseEntity<?> rentalsByName(@RequestParam String name) {
 
-        List<RentalRequestResponse> responseList = service.rentalsByName(name);
+        List<RentalResponse> responseList = service.rentalsByName(name);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
@@ -197,5 +197,37 @@ public class RentalController {
                         "Check RentalID: " + success + " for new total price");
             }
         }
+    }
+
+    @GetMapping("/reports/{avgrentalprice}")
+    public ResponseEntity<?> customerAvgRentalPrice(@RequestParam String cpf) {
+
+        BigDecimal avgRentalPrice = service.avgRentalPriceByCustomer(cpf);
+
+        if (avgRentalPrice == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found."); // Status 404
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(avgRentalPrice);
+    }
+
+    @GetMapping("/reports/avgrentaldays")
+    public ResponseEntity<?> AvgRentalDays() {
+
+        Double avgRentalDays = service.avgRentalDays();
+
+        return ResponseEntity.status(HttpStatus.OK).body(avgRentalDays);
+    }
+
+    @GetMapping("/reports/customeravgrentaldays/{cpf}")
+    public ResponseEntity<?> customerAvgRentalDays(@RequestParam String cpf) {
+
+        Double customerAvgRentalDays = service.avgRentalDaysByCustomer(cpf);
+
+        if (customerAvgRentalDays == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(customerAvgRentalDays);
     }
 }

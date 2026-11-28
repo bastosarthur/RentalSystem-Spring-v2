@@ -4,7 +4,7 @@ import org.example.DAOs.*;
 import org.example.DTOs.CarRequestResponse;
 import org.example.DTOs.CustomerRegistRequest;
 import org.example.DTOs.CustomerRequestResponse;
-import org.example.DTOs.RentalRequestResponse;
+import org.example.DTOs.RentalResponse;
 import org.example.Entities.Car;
 import org.example.Entities.Customer;
 import org.example.Entities.Feature;
@@ -421,7 +421,7 @@ public class RentalService {
         }
     }
 
-    public RentalRequestResponse searchRental(int rentalId) {
+    public RentalResponse searchRental(int rentalId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Rental rental = rentalDAO.findRental(session, rentalId);
             if (rental == null) {
@@ -435,17 +435,17 @@ public class RentalService {
                 carList.add(new CarRequestResponse(
                         car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
             }
-             return new RentalRequestResponse(
+             return new RentalResponse(
                     rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(), rental.getReturnDate(),
                     rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(), carList);
 
         }
     }
 
-    public List<RentalRequestResponse> rentalByDate(LocalDate date) {
+    public List<RentalResponse> rentalByDate(LocalDate date) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Rental> rentalList = rentalDAO.rentalByDate(session, date);
-            List<RentalRequestResponse> responseList = new ArrayList<>();
+            List<RentalResponse> responseList = new ArrayList<>();
 
             for (Rental rental : rentalList) {
                 List<CarRequestResponse> carList = new ArrayList<>();
@@ -458,7 +458,7 @@ public class RentalService {
                             car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
 
                 }
-                responseList.add(new RentalRequestResponse(
+                responseList.add(new RentalResponse(
                         rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
                         rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
                         carList));
@@ -467,10 +467,10 @@ public class RentalService {
         }
     }
 
-    public List<RentalRequestResponse> rentalsByInitialDate(LocalDate initialDate) {
+    public List<RentalResponse> rentalsByInitialDate(LocalDate initialDate) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Rental> rentalList = rentalDAO.rentalByInitialDate(session, initialDate);
-            List<RentalRequestResponse> responseList = new ArrayList<>();
+            List<RentalResponse> responseList = new ArrayList<>();
 
             for (Rental rental : rentalList) {
                 List<CarRequestResponse> carList = new ArrayList<>();
@@ -483,7 +483,7 @@ public class RentalService {
 
                 }
 
-                responseList.add(new RentalRequestResponse(
+                responseList.add(new RentalResponse(
                         rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
                         rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
                         carList));
@@ -493,10 +493,10 @@ public class RentalService {
         }
     }
 
-    public List<RentalRequestResponse> rentalsByReturnDate(LocalDate returnDate) {
+    public List<RentalResponse> rentalsByReturnDate(LocalDate returnDate) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Rental> rentalList = rentalDAO.rentalByReturnDate(session, returnDate);
-            List<RentalRequestResponse> responseList = new ArrayList<>();
+            List<RentalResponse> responseList = new ArrayList<>();
 
             for (Rental rental : rentalList) {
                 List<CarRequestResponse> carList = new ArrayList<>();
@@ -506,7 +506,7 @@ public class RentalService {
                     carList.add(new CarRequestResponse(
                             car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
                 }
-                responseList.add(new RentalRequestResponse(
+                responseList.add(new RentalResponse(
                         rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
                         rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
                         carList));
@@ -516,14 +516,14 @@ public class RentalService {
     }
 
 
-    public List<RentalRequestResponse> rentalsByStatus(String status) {
+    public List<RentalResponse> rentalsByStatus(String status) {
         if (!status.equalsIgnoreCase("active") && !status.equalsIgnoreCase("canceled")
         && !status.equalsIgnoreCase("reserved") && !status.equalsIgnoreCase("completed")) {
             return null;
         }
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Rental> rentalList = rentalDAO.rentalByStatus(session, status);
-            List<RentalRequestResponse> byStatusList = new ArrayList<>();
+            List<RentalResponse> byStatusList = new ArrayList<>();
 
             for (Rental rental : rentalList) {
                 List<Car> carList = rental.getCarList();
@@ -535,7 +535,7 @@ public class RentalService {
                             car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
 
                 }
-                byStatusList.add(new RentalRequestResponse(
+                byStatusList.add(new RentalResponse(
                         rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
                         rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
                         rentalCarList));
@@ -558,14 +558,14 @@ public class RentalService {
         }
     }
 
-    public List<RentalRequestResponse> rentalsByCpf(String cpf) {
+    public List<RentalResponse> rentalsByCpf(String cpf) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer customer = session.find(Customer.class, cpf);
             if (customer == null) {
                 return null;
             }
             List<Rental> rentalList = rentalDAO.findRentalsByCpf(session, cpf);
-            List<RentalRequestResponse> responseList = new ArrayList<>();
+            List<RentalResponse> responseList = new ArrayList<>();
 
             for (Rental rental : rentalList) {
                 List<Car> cars = rental.getCarList();
@@ -576,7 +576,7 @@ public class RentalService {
                             car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
                 }
 
-                responseList.add(new RentalRequestResponse(
+                responseList.add(new RentalResponse(
                         rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
                         rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
                         carResponseList));
@@ -586,11 +586,11 @@ public class RentalService {
         }
     }
 
-    public List<RentalRequestResponse> rentalsByName(String name) {
+    public List<RentalResponse> rentalsByName(String name) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Rental> rentalList = rentalDAO.findRentalsByName(session, name);
 
-            List<RentalRequestResponse> responseList = new ArrayList<>();
+            List<RentalResponse> responseList = new ArrayList<>();
 
             for (Rental rental : rentalList) {
                 List<Car> cars = rental.getCarList();
@@ -601,7 +601,7 @@ public class RentalService {
                             car.getPlate(), car.getBrand(), car.getModel(), car.getDailyRate(), activeRental));
                 }
 
-                responseList.add(new RentalRequestResponse(
+                responseList.add(new RentalResponse(
                         rental.getRentalId(), rental.getCustomer().getCpf(), rental.getInitialDate(),
                         rental.getReturnDate(), rental.getTotalDays(), rental.getTotalPrice(), rental.getStatus(),
                         carResponseList));
