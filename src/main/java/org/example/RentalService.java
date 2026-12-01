@@ -9,6 +9,7 @@ import org.example.Entities.Car;
 import org.example.Entities.Customer;
 import org.example.Entities.Feature;
 import org.example.Entities.Rental;
+import org.example.Exceptions.*;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
@@ -46,13 +47,15 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Car tryCar = carDAO.findCar(session, car.getPlate());
             if (tryCar != null) {
-                return -1; // CAR ALREADY REGISTERED.
+                throw new CarAlreadyRegisteredException("Car already registered.");
             }
             List<Feature> carFeatures = new ArrayList<>();
             for (Integer featureId : carFeaturesId) {
                 Feature tryFeature = carDAO.findFeature(session, featureId);
                 if (tryFeature != null) {
                     carFeatures.add(tryFeature);
+                } else {
+                    throw new FeatureNotFoundException("Feature: " + featureId.toString() + " not found.");
                 }
             }
             Transaction transaction = session.beginTransaction();
@@ -100,15 +103,14 @@ public class RentalService {
                     transaction.rollback();
                 }
                 if ("customers_pkey".equalsIgnoreCase(exception.getConstraintName())) {
-                    return -1; // CPF ALREADY REGISTERED
+                    throw new CustomerAlreadyRegisteredException("Customer already registered.");
                 }
                 if ("unique_email".equalsIgnoreCase(exception.getConstraintName())) {
-                    return -2; // EMAIL ALREADY REGISTERED
+                    throw new EmailAlreadyRegisteredException("Email already registered.");
                 }
                 if ("unique_phone".equalsIgnoreCase(exception.getConstraintName())) {
-                    return -3; // PHONE ALREADY REGISTERED
+                    throw new PhoneAlreadyRegisteredException("Phone already registered.");
                 }
-
                 throw exception;
             } catch (RuntimeException exception) {
                 if (transaction.isActive()) {
@@ -132,7 +134,7 @@ public class RentalService {
 
             Customer customer = customerDAO.findCustomer(session, cpf);
             if (customer == null) {
-                return null;
+                throw new CustomerNotFoundException("Customer not found.");
             }
             Integer rentalId = customer.getActiveRental() != null ? customer.getActiveRental().getRentalId() : null;
             return new CustomerResponse(
@@ -144,13 +146,13 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer customer = session.find(Customer.class, cpf);
             if (customer == null) {
-                return -1; // CUSTOMER NOT FOUND
+                throw new CustomerNotFoundException("Customer not found.");
             }
             if (newEmail == null) {
-                return -2; // NULL EMAIL
+                throw new NullEmailException("Error. Please type a valid email address.");
             }
             if (customer.getEmail().equals(newEmail)) {
-                return -3; // SAME EMAIL
+                throw new SameEmailUpdateException("Error. Same email address inserted, please type a different one.");
             }
             Transaction transaction = session.beginTransaction();
             try {
@@ -181,10 +183,10 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer customer = session.find(Customer.class, cpf);
             if (customer == null) {
-                return -1; // CUSTOMER NOT FOUND
+                throw new CustomerNotFoundException("Customer not found");
             }
             if (customer.getPhone().equalsIgnoreCase(newPhone)) {
-                return -2; // SAME PHONE NUMBER
+                throw new SamePhoneUpdateException("Error. Please type a different phone number, not the current one.");
             }
             Transaction transaction = session.beginTransaction();
             try {
@@ -215,7 +217,7 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Feature tryFeature = carDAO.findFeatureByName(session, feature.getFeature());
             if (tryFeature != null) {
-                return -1; // FEATURE ALREADY REGISTERED.
+                throw new FeatureAlreadyRegisteredException("Feature already registered.");
             }
             Transaction transaction = session.beginTransaction();
             try {
@@ -224,10 +226,7 @@ public class RentalService {
                 return featureId;
             } catch (org.hibernate.exception.ConstraintViolationException exception) {
                 if ("unique_feature".equalsIgnoreCase(exception.getConstraintName())) {
-                    if (transaction.isActive()) {
-                        transaction.rollback();
-                        return -1; // FEATURE ALREADY REGISTERED.
-                    }
+                    throw new FeatureAlreadyRegisteredException("Feature already registered");
                 }
                 if (transaction.isActive()) {
                     transaction.rollback();
@@ -247,20 +246,20 @@ public class RentalService {
 
             Customer customer = customerDAO.findCustomer(session, cpf);
             if (customer == null) {
-                return -1; // CUSTOMER NOT FOUND
+                throw new CustomerNotFoundException("Customer not found.");
             }
             if (customer.getActiveRental() != null) {
-                return -5; // CUSTOMER ALREADY HAS AN ACTIVE RENTAL
+                throw new CustomerAlreadyHasRentalException("Customer already has an active rental.");
             }
             List<Car> carList = new ArrayList<>();
             BigDecimal sumPrice = BigDecimal.ZERO;
             for (String carPlate : carPlates) {
                 Car car = carDAO.findCar(session, carPlate);
                 if (car == null) {
-                    return -2; // CAR(s) NOT FOUND;
+                    throw new CarNotFoundException("Car: " + carPlate.toString() + " not found.");
                 }
                 if (car.getActiveRental() != null) {
-                    return -6; // CAR ALREADY HAS AN ACTIVE RENTAL.
+                    throw new CarAlreadyRentedException("Car already rented for this date.");
                 }
                 carList.add(car);
                 sumPrice = sumPrice.add(car.getDailyRate());
@@ -270,7 +269,7 @@ public class RentalService {
             BigDecimal totalPrice = sumPrice.multiply(BigDecimal.valueOf(billableDays));
             LocalDate currentDate = LocalDate.now();
             if (initialDate.isBefore(currentDate)) {
-                return -3; // INVALID RENTAL DATE;
+                throw new InvalidRentalDateException("Error. Invalid rental date.");
             }
             String status;
             if (initialDate.isEqual(LocalDate.now())) {
@@ -295,13 +294,13 @@ public class RentalService {
                     if (transaction.isActive()) {
                         transaction.rollback();
                     }
-                    return -3; // INVALID RENTAL DATE;
+                    throw new InvalidRentalDateException("Error. Invalid rental date.");
                 }
                 if ("valid_status".equalsIgnoreCase(exception.getConstraintName())) {
                     if (transaction.isActive()) {
                         transaction.rollback();
                     }
-                    return -4; // INVALID STATUS
+                    throw new InvalidRentalStatusException("Error. Invalid rental status.");
                 }
                 if (transaction.isActive()) {
                     transaction.rollback();
@@ -320,13 +319,13 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Rental rental = rentalDAO.findRental(session, rentalId);
             if (rental == null) {
-                return -1; // RENTAL NOT FOUND
+                throw new RentalNotFoundException("Rental not found.");
             }
             if (rental.getStatus().equalsIgnoreCase("CANCELED")) {
-                return -2; // RENTAL ALREADY CANCELED.
+                throw new RentalAlreadyCanceledException("Error. Rental already canceled.");
             }
             if (rental.getStatus().equalsIgnoreCase("COMPLETED")) {
-                return -3; // RENTAL ALREADY COMPLETED, CANT BE CANCELED.
+                throw new RentalAlreadyCompletedException("Error. Rental already completed, can`t be canceled.");
             }
             Transaction transaction = session.beginTransaction();
             try {
@@ -351,13 +350,15 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Rental rental = rentalDAO.findRental(session, rentalId);
             if (rental == null) {
-                return -1; // RENTAL NOT FOUND;
+                throw new RentalNotFoundException("Rental not found.");
             }
             if (!rental.getStatus().equalsIgnoreCase("ACTIVE")) {
-                return -2; // RENTAL NOT ACTIVE, MUST BE ACTIVE RENTAL TO BE COMPLETED.
+                throw new RentalNotActiveException("Error. Rental must be ACTIVE in order to completed");
             }
             if (!rental.getReturnDate().equals(LocalDate.now())) {
-                return -3; // NOT THE RENTAL RETURN DATE, PLEASE CHANGE THE RETURN DATE AND ADJUST PRICE BEFORE COMPLETING
+                throw new NotRentalReturnDateException("Today is not the rental original return date. " +
+                        "Please change return date and it will " +
+                        "automatically adjust the total price before completing the rental");
             }
             Transaction transaction = session.beginTransaction();
             try {
@@ -391,6 +392,9 @@ public class RentalService {
     public CarRequestResponse searchCar(String plate) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Car car = carDAO.findCar(session, plate.toUpperCase());
+            if (car == null) {
+                throw new CarNotFoundException("Car not found.");
+            }
             Integer rentalId = car.getActiveRental() != null ? car.getActiveRental().getRentalId() : null;
             return new CarRequestResponse(car.getPlate(), car.getBrand(), car.getModel(),
                     car.getDailyRate(), rentalId);
@@ -425,7 +429,7 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Rental rental = rentalDAO.findRental(session, rentalId);
             if (rental == null) {
-                return null;
+                throw new RentalNotFoundException("Rental not found.");
             }
             List<CarRequestResponse> carList = new ArrayList<>();
             for (Car car : rental.getCarList()) {
@@ -562,7 +566,7 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer customer = session.find(Customer.class, cpf);
             if (customer == null) {
-                return null;
+                throw new CustomerNotFoundException("Customer not found");
             }
             List<Rental> rentalList = rentalDAO.findRentalsByCpf(session, cpf);
             List<RentalResponse> responseList = new ArrayList<>();
@@ -627,14 +631,15 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Rental rental = rentalDAO.findRental(session, rentalId);
             if (rental == null) {
-                return -1; // RENTAL NOT FOUND
+                throw new RentalNotFoundException("Rental not found.");
             }
             if (rental.getStatus().equalsIgnoreCase("CANCELED") ||
                     rental.getStatus().equalsIgnoreCase("COMPLETED")) {
-                return -2; // CANT CHANGE RETURN DATE OF CANCELED OF COMPLETED RENTALS;
+                throw new ReturnDateUpdateCanceledCompletedException(
+                        "Can't change return date of CANCELED or COMPLETED rentals.");
             }
             if (rental.getReturnDate().isEqual(newDate)) {
-                return -3; // SAME RETURN DATES;
+                throw new SameReturnDateException("Error. Same return date.");
             }
             Transaction transaction = session.beginTransaction();
             try {
@@ -665,7 +670,7 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer customer = session.find(Customer.class, cpf);
             if (customer == null) {
-                return null; // CUSTOMER NOT FOUND.
+                throw new CustomerNotFoundException("Customer not found.");
             }
             if (customer.getRentalHistory().isEmpty()) {
                 return BigDecimal.ZERO;
@@ -684,7 +689,7 @@ public class RentalService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Customer customer = session.find(Customer.class, cpf);
             if (customer == null) {
-                return -1.0; // CUSTOMER NOT FOUND.
+                throw new CustomerNotFoundException("Customer not found.");
             }
             if (customer.getRentalHistory().isEmpty()) {
                 return 0.0; // CUSTOMER HAS NEVER RENTED

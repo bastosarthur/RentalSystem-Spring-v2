@@ -35,10 +35,6 @@ public class CarController {
 
         int featureId = rentalService.persistFeature(feature);
 
-        if (featureId == -1) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Feature already registered");
-        }
-
         return ResponseEntity.status(HttpStatus.CREATED).body(featureId);
     }
 
@@ -47,11 +43,7 @@ public class CarController {
 
         int success = rentalService.registerCar(request.getCar(), request.getFeaturesId());
 
-        if (success == -1) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Car already registered.");
-        } else {
-            return ResponseEntity.status(HttpStatus.CREATED).body("Car registered successfully");
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body("Car registered successfully");
     }
 
     @GetMapping("/search/{registdate}")
@@ -66,10 +58,6 @@ public class CarController {
     public ResponseEntity<?> searchCar(@RequestParam String plate) {
 
         CarRequestResponse car = rentalService.searchCar(plate);
-
-        if (car == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Car not found.");
-        }
 
         return ResponseEntity.status(HttpStatus.OK).body(car);
     }

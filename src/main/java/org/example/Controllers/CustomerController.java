@@ -2,6 +2,7 @@ package org.example.Controllers;
 
 import org.example.DTOs.CustUpdateRequest;
 import org.example.DTOs.CustomerRegistRequest;
+import org.example.DTOs.CustomerRequest;
 import org.example.DTOs.CustomerResponse;
 import org.example.RentalService;
 import org.springframework.http.HttpStatus;
@@ -23,36 +24,20 @@ public class CustomerController {
 
         int success = service.registerCustomer(request);
 
-        switch (success) {
-            case -1 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Cpf already registered.");
-            }
-            case -2 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Email already registered.");
-            }
-            case -3 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Phone already registered");
-            }
-        }
-
         return ResponseEntity.status(HttpStatus.CREATED).body("Customer registered successfully");
     }
 
-    @GetMapping("/search/{cpf}")
-    public ResponseEntity<?> searchCustomerByCpf(@PathVariable String cpf) {
+    @PostMapping("/search/cpf")
+    public ResponseEntity<?> searchCustomerByCpf(@RequestBody CustomerRequest request) {
 
-        CustomerResponse customer = service.searchCustomer(cpf);
-        if (customer == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
-        }
+        CustomerResponse customer = service.searchCustomer(request.getCpf());
         return ResponseEntity.status(HttpStatus.OK).body(customer);
-
     }
 
-    @PutMapping("/update/email/{cpf}")
-    public ResponseEntity<?> updateCustomerEmail(@PathVariable String cpf, @RequestBody CustUpdateRequest request) {
+    @PutMapping("/update/email")
+    public ResponseEntity<?> updateCustomerEmail(@RequestBody CustUpdateRequest request) {
 
-        int success = service.updateCustomerEmail(cpf, request.getEmail());
+        int success = service.updateCustomerEmail(request.getCpf(), request.getEmail());
 
         if (success == -1) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
@@ -65,16 +50,10 @@ public class CustomerController {
         return ResponseEntity.status(HttpStatus.OK).body("Customer's email updated successfully");
     }
 
-    @PutMapping("/update/phone/{cpf}")
-    public ResponseEntity<?> updateCustomerPhone(@PathVariable String cpf, @RequestBody CustUpdateRequest request) {
+    @PutMapping("/update/phone/")
+    public ResponseEntity<?> updateCustomerPhone(@RequestBody CustUpdateRequest request) {
 
-        int success = service.updateCustomerPhone(cpf, request.getPhone());
-
-        if (success == -1) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found");
-        } else if (success == -2) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Same phone number");
-        }
+        int success = service.updateCustomerPhone(request.getCpf(), request.getPhone());
 
         return ResponseEntity.status(HttpStatus.OK).body("Customer's phone updated successfully");
     }

@@ -32,27 +32,6 @@ public class RentalController {
         int rentalId = service.registerRental(
                 request.getCpf(), request.getCarPlateList(), request.getInitialDate(), request.getReturnDate());
 
-        switch (rentalId) {
-            case -1 -> {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found");
-            }
-            case -2 -> {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Car(s) not found.");
-            }
-            case -3 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Invalid Rental date");
-            }
-            case -4 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Invalid rental status.");
-            }
-            case -5 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Customer already has an active rental.");
-            }
-            case -6 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Car(s) already has an active rental");
-            }
-        }
-
         return ResponseEntity.status(HttpStatus.CREATED).body(rentalId);
     }
 
@@ -60,18 +39,6 @@ public class RentalController {
     public ResponseEntity<?> cancelRental(@PathVariable int rentalId) {
 
         int success = service.cancelRental(rentalId);
-        switch (success) {
-            case -1 -> {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found.");
-            }
-            case -2 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental already canceled.");
-            }
-            case -3 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental already completed, can`t be canceled.");
-            }
-        }
-
         return ResponseEntity.status(HttpStatus.OK).body("Rental canceled successfully");
     }
 
@@ -79,19 +46,6 @@ public class RentalController {
     public ResponseEntity<?> completeRental(@PathVariable int rentalId) {
 
         int success = service.completeRental(rentalId);
-        switch (success) {
-            case -1 -> {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found.");
-            }
-            case -2 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental is not active in order to be completed");
-            }
-            case -3 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(
-                        "Today is not the rental original return date. Please change return date and it will " +
-                                "automatically adjust the total price before completing the rental");
-            }
-        }
         return ResponseEntity.status(HttpStatus.OK).body("Rental completed successfully.");
     }
 
@@ -100,9 +54,6 @@ public class RentalController {
 
         RentalResponse rentalResponse = service.searchRental(rentalId);
 
-        if (rentalResponse == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found");
-        }
         return ResponseEntity.status(HttpStatus.OK).body(rentalResponse);
     }
 
@@ -159,17 +110,13 @@ public class RentalController {
 
         List<RentalResponse> responseList = service.rentalsByCpf(request.getCpf());
 
-        if (responseList == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
-        }
-
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/search/byname/name")
-    public ResponseEntity<?> rentalsByName(@RequestParam String name) {
+    @GetMapping("/search/name")
+    public ResponseEntity<?> rentalsByName(@RequestBody CustomerRequest request) {
 
-        List<RentalResponse> responseList = service.rentalsByName(name);
+        List<RentalResponse> responseList = service.rentalsByName(request.getName());
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
@@ -179,32 +126,17 @@ public class RentalController {
 
         int success = service.changeReturnDate(request.getRentalId(), request.getDate());
 
-        switch (success) {
-            case -1 -> {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rental not found.");
-            }
-            case -2 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Rental already canceled or completed," +
-                        "can't change return date.");
-            }
-            case -3 -> {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Same return date");
-            }
-            default -> {
-                return ResponseEntity.status(HttpStatus.OK).body("Rental's return date has been modified. " +
-                        "Check RentalID: " + success + " for new total price");
-            }
-        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(
+                "Rental's return date has been modified. \n" +
+                "Check RentalID: " + success + " for new total price");
+
     }
 
     @GetMapping("/reports/customeravgrentalprice")
     public ResponseEntity<?> customerAvgRentalPrice(@RequestBody CustomerRequest request) {
 
         BigDecimal avgRentalPrice = service.avgRentalPriceByCustomer(request.getCpf());
-
-        if (avgRentalPrice == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found."); // Status 404
-        }
 
         return ResponseEntity.status(HttpStatus.OK).body(avgRentalPrice);
     }
@@ -221,10 +153,6 @@ public class RentalController {
     public ResponseEntity<?> customerAvgRentalDays(@RequestBody CustomerRequest request) {
 
         Double customerAvgRentalDays = service.avgRentalDaysByCustomer(request.getCpf());
-
-        if (customerAvgRentalDays == -1) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
-        }
 
         return ResponseEntity.status(HttpStatus.OK).body(customerAvgRentalDays);
     }
