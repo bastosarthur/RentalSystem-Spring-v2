@@ -105,7 +105,7 @@ public class RentalController {
         return ResponseEntity.status(HttpStatus.OK).body(rentalsCount);
     }
 
-    @GetMapping("/search/cpf")
+    @PostMapping("/search/cpf")
     public ResponseEntity<?> rentalsByCpf(@RequestBody CustomerRequest request) {
 
         List<RentalResponse> responseList = service.rentalsByCpf(request.getCpf());
@@ -113,7 +113,7 @@ public class RentalController {
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 
-    @GetMapping("/search/name")
+    @PostMapping("/search/name")
     public ResponseEntity<?> rentalsByName(@RequestBody CustomerRequest request) {
 
         List<RentalResponse> responseList = service.rentalsByName(request.getName());
@@ -133,7 +133,7 @@ public class RentalController {
 
     }
 
-    @GetMapping("/reports/customeravgrentalprice")
+    @PostMapping("/reports/customeravgrentalprice")
     public ResponseEntity<?> customerAvgRentalPrice(@RequestBody CustomerRequest request) {
 
         BigDecimal avgRentalPrice = service.avgRentalPriceByCustomer(request.getCpf());
@@ -149,7 +149,7 @@ public class RentalController {
         return ResponseEntity.status(HttpStatus.OK).body(avgRentalDays);
     }
 
-    @GetMapping("/reports/customeravgrentaldays")
+    @PostMapping("/reports/customeravgrentaldays")
     public ResponseEntity<?> customerAvgRentalDays(@RequestBody CustomerRequest request) {
 
         Double customerAvgRentalDays = service.avgRentalDaysByCustomer(request.getCpf());

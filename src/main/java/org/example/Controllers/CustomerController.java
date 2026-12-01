@@ -39,14 +39,6 @@ public class CustomerController {
 
         int success = service.updateCustomerEmail(request.getCpf(), request.getEmail());
 
-        if (success == -1) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Customer not found.");
-        } else if (success == -2) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("New email address is null.");
-        } else if (success == -3) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Same email address");
-        }
-
         return ResponseEntity.status(HttpStatus.OK).body("Customer's email updated successfully");
     }
 

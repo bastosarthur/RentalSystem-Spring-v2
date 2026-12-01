@@ -133,4 +133,10 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
+
+    @ExceptionHandler(NotRentalReturnDateException.class)
+    public ResponseEntity<String> handleNotRentalReturnDate(NotRentalReturnDateException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
 }

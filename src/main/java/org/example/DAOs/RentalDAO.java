@@ -125,7 +125,7 @@ public class RentalDAO {
         return session.createQuery("""
                         SELECT AVG(totalPrice)
                         FROM Rental
-                        WHERE LOWER(customer) = :cpf
+                        WHERE customer.cpf = :cpf
                         """, Double.class)
                         .setParameter("cpf", cpf.toLowerCase())
                         .getSingleResult();
@@ -135,7 +135,7 @@ public class RentalDAO {
         return session.createQuery("""
                         SELECT AVG(totalDays)
                         FROM Rental
-                        WHERE LOWER(customer) = :cpf
+                        WHERE customer.cpf = :cpf
                         """, Double.class)
                         .setParameter("cpf", cpf.toLowerCase())
                         .getSingleResult();

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentalSystem — Fleet & Rental Operations Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">RentalSystem</span>
+          <span class="brand-sub">Spring Boot + Hibernate</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Dashboard Overview</span>
+        </button>
+
+        <button class="nav-item" data-view="rentals">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Rentals</span>
+        </button>
+
+        <button class="nav-item" data-view="cars">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/>
+            <circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>
+          </svg>
+          <span>Fleet &amp; Features</span>
+        </button>
+
+        <button class="nav-item" data-view="customers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Customers</span>
+        </button>
+
+        <button class="nav-item" data-view="reports">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Analytics &amp; Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="endpoint-badge">
+          <span class="dot online" id="server-dot"></span>
+          <span id="server-status-text">24 Endpoints Mapped</span>
+        </div>
+        <div class="api-url-box">
+          <label for="base-url-input">API Base URL</label>
+          <input type="text" id="base-url-input" value="http://localhost:8080" spellcheck="false" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Dashboard Overview</h1>
+          <p id="page-subtitle">Real-time rental operations, fleet status, and KPI summary</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-toggle-inspector" title="Toggle HTTP Request/Response Log">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>API Log</span>
+          </button>
+          <button class="btn btn-primary" id="btn-refresh-all">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+              <path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+            </svg>
+            <span>Refresh Data</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+        <section class="view-section active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Total Rentals</span>
+                <span class="kpi-tag">GET /reports/rentalscount</span>
+              </div>
+              <div class="kpi-value" id="kpi-total-rentals">—</div>
+              <div class="kpi-foot">All recorded contracts</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Average Rental Price</span>
+                <span class="kpi-tag">GET /reports/avgrentalprice</span>
+              </div>
+              <div class="kpi-value" id="kpi-avg-price">—</div>
+              <div class="kpi-foot">Mean contract value</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Average Duration</span>
+                <span class="kpi-tag">GET /reports/avgrentaldays</span>
+              </div>
+              <div class="kpi-value" id="kpi-avg-days">—</div>
+              <div class="kpi-foot">Mean days per rental</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span>Active / Reserved</span>
+                <span class="kpi-tag">GET /search/status</span>
+              </div>
+              <div class="kpi-value" id="kpi-active-reserved">—</div>
+              <div class="kpi-foot" id="kpi-status-breakdown">Active: — · Reserved: —</div>
+            </div>
+          </div>
+
+          <div class="quick-actions-bar">
+            <span class="quick-label">Quick Actions:</span>
+            <button class="btn btn-primary btn-sm" data-goto="rentals">+ New Rental</button>
+            <button class="btn btn-secondary btn-sm" data-goto="cars">+ Register Car</button>
+            <button class="btn btn-secondary btn-sm" data-goto="customers">+ Register Customer</button>
+            <button class="btn btn-secondary btn-sm" data-goto="reports">Customer Analytics</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Active &amp; Reserved Rentals</h2>
+                <p class="card-desc">Live contracts currently occupying vehicles. Manage returns, dates, or cancellations directly.</p>
+              </div>
+              <div class="filter-pills">
+                <button class="pill active" data-overview-filter="OPEN">Active &amp; Reserved</button>
+                <button class="pill" data-overview-filter="ACTIVE">Active Only</button>
+                <button class="pill" data-overview-filter="RESERVED">Reserved Only</button>
+                <button class="pill" data-overview-filter="COMPLETED">Completed</button>
+                <button class="pill" data-overview-filter="CANCELED">Canceled</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Customer CPF</th>
+                    <th>Status</th>
+                    <th>Initial Date</th>
+                    <th>Return Date</th>
+                    <th>Days</th>
+                    <th>Total Price</th>
+                    <th>Vehicles</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-rentals-tbody">
+                  <tr><td colspan="9" class="empty-cell">Click "Refresh Data" or connect to localhost:8080 to load rentals.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: RENTALS ==================== -->
+        <section class="view-section" id="view-rentals">
+          <div class="two-col-grid">
+            <!-- Register Rental -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Create New Rental</h2>
+                  <p class="card-desc"><code>POST /rentals/register</code> — Assigns one or more available cars to a customer.</p>
+                </div>
+              </div>
+              <form id="form-register-rental" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="rental-cpf">Customer CPF (11 digits)</label>
+                    <input type="text" id="rental-cpf" maxlength="11" placeholder="12345678901" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="rental-plate-input">Vehicle Plates</label>
+                    <div class="input-with-btn">
+                      <input type="text" id="rental-plate-input" maxlength="6" placeholder="ABC123" />
+                      <button type="button" class="btn btn-secondary" id="btn-add-plate">Add</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="chip-container" id="rental-plates-chips">
+                  <span class="chip-placeholder">No plates added yet (add 1 or more plates)</span>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="rental-initial-date">Initial Date</label>
+                    <input type="date" id="rental-initial-date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="rental-return-date">Return Date</label>
+                    <input type="date" id="rental-return-date" required />
+                  </div>
+                </div>
+
+                <div class="info-banner" id="rental-days-preview">
+                  Select initial and return dates to preview billable days (<code>ACTIVE</code> if starting today, <code>RESERVED</code> if future).
+                </div>
+
+                <button type="submit" class="btn btn-primary full-width">Register Rental</button>
+              </form>
+            </div>
+
+            <!-- Manage Existing Rental -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Rental Lifecycle Actions</h2>
+                  <p class="card-desc">Complete, cancel, or modify return date for an existing Rental ID.</p>
+                </div>
+              </div>
+
+              <div class="form-stack">
+                <div class="action-box">
+                  <h3>Complete or Cancel Rental</h3>
+                  <p class="small-muted"><code>PUT /rentals/complete/{id}</code> · <code>PUT /rentals/cancel/{id}</code></p>
+                  <div class="form-row align-end">
+                    <div class="form-group">
+                      <label for="action-rental-id">Rental ID</label>
+                      <input type="number" id="action-rental-id" min="1" placeholder="e.g. 1" />
+                    </div>
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-success" id="btn-complete-rental">Complete</button>
+                      <button type="button" class="btn btn-danger" id="btn-cancel-rental">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="divider" />
+
+                <form id="form-update-return-date" class="action-box">
+                  <h3>Update Return Date</h3>
+                  <p class="small-muted"><code>PUT /rentals/update/returndate</code> — Automatically recalculates total price.</p>
+                  <div class="form-row align-end">
+                    <div class="form-group">
+                      <label for="update-date-rental-id">Rental ID</label>
+                      <input type="number" id="update-date-rental-id" min="1" placeholder="e.g. 1" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="update-new-return-date">New Return Date</label>
+                      <input type="date" id="update-new-return-date" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Date</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search Rentals -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Search &amp; Filter Rentals</h2>
+                <p class="card-desc">Query rentals across all 7 search endpoints (ID, Status, Active Date, Initial Date, Return Date, CPF, or Name).</p>
+              </div>
+            </div>
+
+            <div class="search-tabs" id="rental-search-tabs">
+              <button type="button" class="tab-btn active" data-search-mode="id">By Rental ID</button>
+              <button type="button" class="tab-btn" data-search-mode="status">By Status</button>
+              <button type="button" class="tab-btn" data-search-mode="activeDate">By Active Date</button>
+              <button type="button" class="tab-btn" data-search-mode="initialDate">By Initial Date</button>
+              <button type="button" class="tab-btn" data-search-mode="returnDate">By Return Date</button>
+              <button type="button" class="tab-btn" data-search-mode="cpf">By Customer CPF</button>
+              <button type="button" class="tab-btn" data-search-mode="name">By Customer Name</button>
+            </div>
+
+            <form id="form-search-rentals" class="search-bar-form">
+              <div class="search-input-slot" id="rental-search-input-container">
+                <label for="rental-search-val">Rental ID (<code>GET /rentals/search/{rentalId}</code>)</label>
+                <input type="number" id="rental-search-val" min="1" placeholder="Enter Rental ID..." required />
+              </div>
+              <button type="submit" class="btn btn-primary">Search Rentals</button>
+            </form>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Customer CPF</th>
+                    <th>Status</th>
+                    <th>Initial Date</th>
+                    <th>Return Date</th>
+                    <th>Days</th>
+                    <th>Total Price</th>
+                    <th>Vehicles</th>
+                    <th>Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rentals-search-tbody">
+                  <tr><td colspan="9" class="empty-cell">Run a search above to inspect rental records.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: CARS & FEATURES ==================== -->
+        <section class="view-section" id="view-cars">
+          <div class="two-col-grid">
+            <!-- Register Car -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Register New Vehicle</h2>
+                  <p class="card-desc"><code>POST /cars/registercar</code> — Registers a vehicle and links existing Feature IDs.</p>
+                </div>
+              </div>
+              <form id="form-register-car" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="car-plate">License Plate (6 chars)</label>
+                    <input type="text" id="car-plate" maxlength="6" placeholder="ABC123" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="car-daily-rate">Daily Rate ($)</label>
+                    <input type="number" id="car-daily-rate" step="0.01" min="0.01" placeholder="150.00" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="car-brand">Brand</label>
+                    <input type="text" id="car-brand" maxlength="20" placeholder="Toyota" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="car-model">Model</label>
+                    <input type="text" id="car-model" maxlength="20" placeholder="Corolla" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="car-features-ids">Feature IDs (comma-separated, optional)</label>
+                  <input type="text" id="car-features-ids" placeholder="e.g. 1, 2, 3 (leave blank for none)" />
+                </div>
+
+                <button type="submit" class="btn btn-primary full-width">Register Vehicle</button>
+              </form>
+            </div>
+
+            <!-- Register Feature -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Register Vehicle Feature</h2>
+                  <p class="card-desc"><code>POST /cars/features</code> — Adds a feature (e.g., GPS, Sunroof) and returns its generated ID.</p>
+                </div>
+              </div>
+              <form id="form-register-feature" class="form-stack">
+                <div class="form-group">
+                  <label for="feature-name">Feature Name</label>
+                  <div class="input-with-btn">
+                    <input type="text" id="feature-name" placeholder="e.g. Automatic Transmission" required />
+                    <button type="submit" class="btn btn-primary">Add Feature</button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="feature-log-box">
+                <div class="feature-log-header">
+                  <span>Session Created Features (Click ID to append to Car form)</span>
+                </div>
+                <div id="created-features-list" class="chip-container">
+                  <span class="chip-placeholder">Newly registered features will appear here with their returned IDs.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search Vehicles -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Search Fleet Inventory</h2>
+                <p class="card-desc">Look up a specific car by plate or filter vehicles registered on a specific date.</p>
+              </div>
+            </div>
+
+            <div class="two-col-grid compact-gap">
+              <form id="form-search-car-plate" class="search-bar-form">
+                <div class="search-input-slot">
+                  <label for="search-car-plate">By License Plate (<code>GET /cars/searchplate/{plate}</code>)</label>
+                  <input type="text" id="search-car-plate" maxlength="6" placeholder="ABC123" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Find Car</button>
+              </form>
+
+              <form id="form-search-car-date" class="search-bar-form">
+                <div class="search-input-slot">
+                  <label for="search-car-date">By Registration Date (<code>GET /cars/search/{registdate}</code>)</label>
+                  <input type="date" id="search-car-date" required />
+                </div>
+                <button type="submit" class="btn btn-secondary">Search by Date</button>
+              </form>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Plate</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Daily Rate</th>
+                    <th>Availability</th>
+                    <th>Active Rental ID</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cars-search-tbody">
+                  <tr><td colspan="7" class="empty-cell">Search by license plate or registration date to view vehicles.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: CUSTOMERS ==================== -->
+        <section class="view-section" id="view-customers">
+          <div class="two-col-grid">
+            <!-- Register Customer -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Register New Customer</h2>
+                  <p class="card-desc"><code>POST /customers/register</code> — Creates a new customer profile.</p>
+                </div>
+              </div>
+              <form id="form-register-customer" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="cust-cpf">CPF (11 digits)</label>
+                    <input type="text" id="cust-cpf" maxlength="11" placeholder="12345678901" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="cust-phone">Phone (11 digits)</label>
+                    <input type="text" id="cust-phone" maxlength="11" placeholder="81999999999" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="cust-name">Full Name</label>
+                  <input type="text" id="cust-name" maxlength="50" placeholder="Arthur Rocha" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="cust-email">Email Address</label>
+                  <input type="email" id="cust-email" maxlength="50" placeholder="arthur@example.com" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary full-width">Register Customer</button>
+              </form>
+            </div>
+
+            <!-- Lookup & Update Customer -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Customer Lookup &amp; Contact Updates</h2>
+                  <p class="card-desc">Find a customer by CPF or update their registered email/phone.</p>
+                </div>
+              </div>
+
+              <form id="form-search-customer" class="search-bar-form">
+                <div class="search-input-slot">
+                  <label for="search-cust-cpf">Search by CPF (<code>POST /customers/search/cpf</code>)</label>
+                  <input type="text" id="search-cust-cpf" maxlength="11" placeholder="12345678901" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Lookup</button>
+              </form>
+
+              <div class="profile-card" id="customer-profile-box">
+                <p class="empty-cell">Enter a customer CPF above to inspect their details and active rental status.</p>
+              </div>
+
+              <hr class="divider" />
+
+              <div class="two-col-grid compact-gap">
+                <form id="form-update-cust-email" class="form-stack">
+                  <h3>Update Email</h3>
+                  <p class="small-muted"><code>PUT /customers/update/email</code></p>
+                  <div class="form-group">
+                    <label for="upd-email-cpf">Customer CPF</label>
+                    <input type="text" id="upd-email-cpf" maxlength="11" placeholder="12345678901" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="upd-new-email">New Email</label>
+                    <input type="email" id="upd-new-email" maxlength="50" placeholder="new@example.com" required />
+                  </div>
+                  <button type="submit" class="btn btn-secondary">Update Email</button>
+                </form>
+
+                <form id="form-update-cust-phone" class="form-stack">
+                  <h3>Update Phone</h3>
+                  <p class="small-muted"><code>PUT /customers/update/phone/</code></p>
+                  <div class="form-group">
+                    <label for="upd-phone-cpf">Customer CPF</label>
+                    <input type="text" id="upd-phone-cpf" maxlength="11" placeholder="12345678901" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="upd-new-phone">New Phone (11 digits)</label>
+                    <input type="text" id="upd-new-phone" maxlength="11" placeholder="81988887777" required />
+                  </div>
+                  <button type="submit" class="btn btn-secondary">Update Phone</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: ANALYTICS & REPORTS ==================== -->
+        <section class="view-section" id="view-reports">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Global Rental Analytics</h2>
+                <p class="card-desc">Aggregated metrics across all rentals in <code>final_rental.rentals</code>.</p>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-refresh-global-reports">Refresh Global Metrics</button>
+            </div>
+
+            <div class="kpi-grid three-cols">
+              <div class="kpi-card">
+                <div class="kpi-header">
+                  <span>Total Rentals Count</span>
+                  <span class="kpi-tag">GET /reports/rentalscount</span>
+                </div>
+                <div class="kpi-value" id="rep-total-count">—</div>
+                <div class="kpi-foot">Total records in database</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-header">
+                  <span>Global Avg Rental Price</span>
+                  <span class="kpi-tag">GET /reports/avgrentalprice</span>
+                </div>
+                <div class="kpi-value" id="rep-avg-price">—</div>
+                <div class="kpi-foot">Average total price per contract</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-header">
+                  <span>Global Avg Rental Days</span>
+                  <span class="kpi-tag">GET /reports/avgrentaldays</span>
+                </div>
+                <div class="kpi-value" id="rep-avg-days">—</div>
+                <div class="kpi-foot">Average duration in days</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Customer-Specific Analytics &amp; Rental History</h2>
+                <p class="card-desc">
+                  Queries <code>POST /reports/customeravgrentalprice</code>, <code>POST /reports/customeravgrentaldays</code>, and <code>POST /search/cpf</code>.
+                </p>
+              </div>
+            </div>
+
+            <form id="form-customer-analytics" class="search-bar-form">
+              <div class="search-input-slot">
+                <label for="analytics-cust-cpf">Customer CPF (11 digits)</label>
+                <input type="text" id="analytics-cust-cpf" maxlength="11" placeholder="12345678901" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Analyze Customer</button>
+            </form>
+
+            <div class="kpi-grid two-cols" id="customer-analytics-kpis">
+              <div class="kpi-card subtle">
+                <div class="kpi-header">
+                  <span>Customer Average Spend</span>
+                  <span class="kpi-tag">POST /reports/customeravgrentalprice</span>
+                </div>
+                <div class="kpi-value" id="cust-rep-avg-price">—</div>
+                <div class="kpi-foot">Mean total price for this customer</div>
+              </div>
+
+              <div class="kpi-card subtle">
+                <div class="kpi-header">
+                  <span>Customer Average Duration</span>
+                  <span class="kpi-tag">POST /reports/customeravgrentaldays</span>
+                </div>
+                <div class="kpi-value" id="cust-rep-avg-days">—</div>
+                <div class="kpi-foot">Mean rental days for this customer</div>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 1.25rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rental ID</th>
+                    <th>Status</th>
+                    <th>Initial Date</th>
+                    <th>Return Date</th>
+                    <th>Total Days</th>
+                    <th>Total Price</th>
+                    <th>Vehicles</th>
+                  </tr>
+                </thead>
+                <tbody id="cust-analytics-history-tbody">
+                  <tr><td colspan="7" class="empty-cell">Enter a CPF above to inspect customer averages and full rental history.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Collapsible Developer API Inspector Drawer -->
+      <section class="api-drawer collapsed" id="api-drawer">
+        <div class="api-drawer-header" id="api-drawer-bar">
+          <div class="drawer-title-group">
+            <span class="drawer-dot"></span>
+            <strong>Live HTTP Request &amp; Response Inspector</strong>
+            <span class="small-muted" id="last-call-summary">No requests sent yet</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-logs">Clear</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-expand-drawer">Expand / Collapse</button>
+          </div>
+        </div>
+        <div class="api-drawer-body" id="api-log-list">
+          <div class="empty-cell">Every REST call made by the dashboard will appear here with method, URL, payload, HTTP status, and response body.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
