@@ -38,7 +38,7 @@ public class Car {
     private List<Rental> rentalHistory;
 
     @Column(name = "registered_at", nullable = false, updatable = false, insertable = false)
-    LocalDateTime registrationTime;
+    private LocalDateTime registrationTime;
 
     protected Car() {}
 

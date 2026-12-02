@@ -59,7 +59,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NullEmailException.class)
     public ResponseEntity<String> handleNullEmailUpdate(NullEmailException exception) {
 
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage()); // Status 400
     }
 
     @ExceptionHandler(SameEmailUpdateException.class)
@@ -89,13 +89,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidRentalDateException.class)
     public ResponseEntity<String> handleInvalidRentalDate(InvalidRentalDateException exception) {
 
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage()); // Status 400
     }
 
     @ExceptionHandler(InvalidRentalStatusException.class)
     public ResponseEntity<String> handleInvalidRentalStatus(InvalidRentalStatusException exception) {
 
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage()); // Status 400
     }
 
     @ExceptionHandler(RentalAlreadyCanceledException.class)

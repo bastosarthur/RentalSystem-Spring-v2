@@ -17,7 +17,7 @@ public class Feature {
     private String feature;
 
     @ManyToMany(mappedBy = "carFeatures")
-    List<Car> carsWithFeatureList;
+    private List<Car> carsWithFeatureList;
 
     protected Feature() {}
 

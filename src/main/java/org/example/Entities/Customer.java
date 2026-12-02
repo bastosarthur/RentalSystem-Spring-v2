@@ -24,13 +24,13 @@ public class Customer {
 
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "active_rental")
-    Rental activeRental;
+    private Rental activeRental;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.EAGER)
-    List<Rental> rentalHistory;
+    private List<Rental> rentalHistory;
 
     @Column(name = "registered_at", nullable = false, updatable = false, insertable = false)
-    LocalDateTime registrationTime;
+    private LocalDateTime registrationTime;
 
 
     protected Customer() {}

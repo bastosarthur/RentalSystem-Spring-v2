@@ -45,10 +45,10 @@ public class Rental {
             name = "rental_cars",
             joinColumns = @JoinColumn(name = "rental_id"),
             inverseJoinColumns = @JoinColumn(name = "car_plate"))
-    List<Car> carList = new ArrayList<>();
+    private List<Car> carList = new ArrayList<>();
 
     @Column(name = "registered_at", nullable = false, updatable = false, insertable = false)
-    LocalDateTime registrationTime;
+    private LocalDateTime registrationTime;
 
     protected Rental() {}
 

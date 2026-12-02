@@ -42,7 +42,7 @@ public class CustomerController {
         return ResponseEntity.status(HttpStatus.OK).body("Customer's email updated successfully");
     }
 
-    @PutMapping("/update/phone/")
+    @PutMapping("/update/phone")
     public ResponseEntity<?> updateCustomerPhone(@RequestBody CustUpdateRequest request) {
 
         int success = service.updateCustomerPhone(request.getCpf(), request.getPhone());

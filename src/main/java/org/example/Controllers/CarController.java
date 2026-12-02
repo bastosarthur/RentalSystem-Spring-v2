@@ -46,7 +46,7 @@ public class CarController {
         return ResponseEntity.status(HttpStatus.CREATED).body("Car registered successfully");
     }
 
-    @GetMapping("/search/{registdate}")
+    @GetMapping("/search/registdate")
     public ResponseEntity<?> carsByRegistDate(@RequestParam LocalDate registdate) {
 
         List<CarRequestResponse> carsByRegistDate = rentalService.searchCarByRegistDate(registdate);
@@ -54,7 +54,7 @@ public class CarController {
         return ResponseEntity.status(HttpStatus.OK).body(carsByRegistDate);
     }
 
-    @GetMapping("/searchplate/{plate}")
+    @GetMapping("/searchplate/plate")
     public ResponseEntity<?> searchCar(@RequestParam String plate) {
 
         CarRequestResponse car = rentalService.searchCar(plate);
