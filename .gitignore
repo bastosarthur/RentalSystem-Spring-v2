@@ -5,13 +5,23 @@ target/
 .kotlin
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
+out/
+
+### HTTP Client & Past Responses ###
+*.http
+http-client.env.json
+http-client.private.env.json
+
+### Environment, Local Config & Logs ###
+.env
+.env.*
+application-local.properties
+application-local.yml
+*.log
 
 ### Eclipse ###
 .apt_generated
@@ -35,5 +45,6 @@ build/
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
+### OS Files ###
 .DS_Store
+Thumbs.db
