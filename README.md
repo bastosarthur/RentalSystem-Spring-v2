@@ -13,7 +13,6 @@ This project was developed as part of my journey toward becoming a backend devel
 - Hibernate ORM 7.4.12.Final
 - PostgreSQL
 - PostgreSQL JDBC Driver 42.7.13
-- Jakarta Persistence (JPA)
 - IntelliJ IDEA
 
 ## Features
